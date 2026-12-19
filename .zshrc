@@ -178,6 +178,7 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="/Users/mazi/.local/bin:$PATH"
 
 alias reset_downie="defaults delete com.charliemonroe.Downie-4 && rm -rf ~/Library/Application\ Support/Downie"
+alias reset_downie_v2='pkill -x Downie; defaults delete com.charliemonroe.Downie-4 2>/dev/null; rm -rf ~/Library/Application\ Support/Downie ~/Library/Caches/com.charliemonroe.Downie-4'
 
 # Added by the Postman CLI installer
 # (commented out: /usr/local/bin is already on PATH via /etc/paths, and
