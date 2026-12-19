@@ -1,3 +1,10 @@
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+# Initialization code that may require console input (password prompts, [y/n]
+# confirmations, etc.) must go above this block; everything else may go below.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -8,7 +15,8 @@ export ZSH="$HOME/.oh-my-zsh"
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="agnoster"
+# ZSH_THEME="agnoster"
+ZSH_THEME="powerlevel10k/powerlevel10k"
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -72,7 +80,7 @@ ZSH_THEME="agnoster"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
     git zsh-autosuggestions zsh-syntax-highlighting autopep8 docker docker-compose 
-    doctl dotenv emoji github history httpie pep8 pip postgres python npm nvm 
+    doctl emoji history httpie pep8 pip postgres python npm nvm 
     ubuntu heroku react-native systemd vscode sudo aws azure gcloud poetry
 )
 
@@ -109,10 +117,15 @@ export LANG=en_US.UTF-8
 #
 # Example aliases
 alias zshconfig="code ~/.zshrc"
+alias psql="psql postgres"
+alias restart="source ~/.zshrc"
 alias ohmyzsh="code ~/.oh-my-zsh"
 alias python="python3"
 alias gs="git status"
 alias pip="pip3"
+# `code` -> VS Code via /usr/local/bin/code symlink
+alias kill_front="kill -9 $(lsof -t -i:3000)"
+alias kill_back="kill -9 $(lsof -t -i:8080)"
 
 # Check if the Docker daemon is running before defining Docker aliases
 # We use 'docker info > /dev/null 2>&1' which attempts to connect to the daemon.
@@ -136,3 +149,77 @@ fi
 # export NVM_DIR="/home/xolani/.nvm"
 # [ -s "/nvm.sh" ] && \. "/nvm.sh"
 # [ -s "/bash_completion" ] && \. "/bash_completion"
+
+# Load Angular CLI autocompletion.
+source <(ng completion script)
+
+# bun completions
+[ -s "/Users/mazi/.bun/_bun" ] && source "/Users/mazi/.bun/_bun"
+export PATH="/opt/homebrew/bin:$PATH"
+eval "$(~/.local/bin/mise activate)"
+
+# uv-managed Python shims (python/python3 here => current default, e.g. 3.15)
+export PATH="$HOME/.local/bin:$PATH"
+
+export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
+
+
+export PATH="/Users/mazi/.bun/bin:$PATH"
+# Added by Antigravity
+export PATH="/Users/mazi/.antigravity/antigravity/bin:$PATH"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+. "$HOME/.local/bin/env"
+
+# Added by codebase-memory-mcp install
+export PATH="/Users/mazi/.local/bin:$PATH"
+
+alias reset_downie="defaults delete com.charliemonroe.Downie-4 && rm -rf ~/Library/Application\ Support/Downie"
+
+# Added by the Postman CLI installer
+# (commented out: /usr/local/bin is already on PATH via /etc/paths, and
+#  prepending it here shadowed uv-managed Python shims in ~/.local/bin)
+# export PATH='/usr/local/bin':"$PATH"
+export PATH="$HOME/bin:$PATH"
+
+# Added by CMX
+if [ -d "$HOME/.bun/install/global/node_modules/@compressius/cmx/platform" ] ; then
+    PATH="$HOME/.bun/install/global/node_modules/@compressius/cmx/platform:$PATH"
+fi
+
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# quick static site server
+alias run_site='python3 -m http.server 8080'
+alias runalgo='~/Documents/Dev/algo-clone/run.sh'
+
+# kill dev servers + LGTM observability ports
+alias killdevports='for p in 3000 3001 8080 3002 3100 3200 4317 8081 9090 9093; do pids=$(lsof -tiTCP:$p -sTCP:LISTEN 2>/dev/null); if [ -n "$pids" ]; then kill $pids 2>/dev/null; echo "killed port $p: $pids"; else echo "port $p: clear"; fi; done'
+
+# TypeClone (Django Bolt typing trainer, port 8002)
+typeclone() {
+  if lsof -iTCP:8002 -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "TypeClone already running: http://127.0.0.1:8002"
+    return 0
+  fi
+  cd ~/Documents/Dev/type-clone && uv run python manage.py runbolt --dev --port 8002
+}
+# LinkedIn feed watcher: start after restart
+alias liwatcher='(cd /Users/mazi/Documents/linkedin-feed-watcher && nohup .venv/bin/python -u watcher.py run >> data/watcher.log 2>&1 &)'
+
+# browse
+export PATH='/Users/mazi/.local/bin':"$PATH"
+
+# LinkedIn feed watcher: short commands (added 2026-12-16)
+# lfw r|o|s|l|d|p|ia|ua|ts|lg  = run/once/status/links/drafts/prune/install-agent/uninstall-agent/test-score/login
+alias lfw='cd /Users/mazi/Documents/linkedin-feed-watcher && .venv/bin/python watcher.py'
+
+# Disable T3 Code telemetry (added 2026-12-16)
+export T3CODE_TELEMETRY_ENABLED=false
+export DO_NOT_TRACK=1
+
+# Gmail SMTP for linkedin-feed-watcher: credentials are set locally, not committed
