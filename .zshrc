@@ -80,9 +80,14 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
     git zsh-autosuggestions zsh-syntax-highlighting autopep8 docker docker-compose 
-    doctl emoji history httpie pep8 pip postgres python npm nvm 
-    ubuntu heroku react-native systemd vscode sudo aws azure gcloud poetry
+    doctl history httpie pep8 pip postgres python npm 
+    heroku react-native vscode sudo aws azure gcloud poetry
 )
+
+# Startup-speed settings: no auto-update check (runs git on every shell), and
+# skip the compinit security audit (compaudit scans every fpath entry, ~0.3s).
+zstyle ':omz:update' mode disabled
+ZSH_DISABLE_COMPFIX=true
 
 source $ZSH/oh-my-zsh.sh
 
@@ -127,36 +132,28 @@ alias pip="pip3"
 alias kill_front="kill -9 $(lsof -t -i:3000)"
 alias kill_back="kill -9 $(lsof -t -i:8080)"
 
-# Check if the Docker daemon is running before defining Docker aliases
-# We use 'docker info > /dev/null 2>&1' which attempts to connect to the daemon.
-# If it succeeds (exit code 0), the daemon is running.
-# '> /dev/null 2>&1' suppresses any output (both stdout and stderr).
-
-if docker info > /dev/null 2>&1; then
-  # Docker daemon is running, define the aliases
-  alias ddelte='docker system prune -a --volumes'
-  alias dstop='docker stop $(docker ps -a -q)'
-  alias dremove='docker rm $(docker ps -a -q)'
-  alias dimages='docker rmi $(docker images -q)'
-  alias dcontiners='docker rm -vf $(docker ps -aq)' # Note: 'dcontiners' seems like a typo, maybe 'dcontainers'?
-
-  # Optional: You could add an echo statement here if you want feedback when they load
-  # echo "Docker aliases loaded."
-
-fi
+# Docker aliases, defined unconditionally.
+# Do NOT gate this on `docker info`: it talks to the daemon, and when Docker
+# Desktop is wedged it blocks forever, freezing every new shell at startup.
+# Aliases are just text; they cost nothing when Docker isn't running.
+alias ddelte='docker system prune -a --volumes'
+alias dstop='docker stop $(docker ps -a -q)'
+alias dremove='docker rm $(docker ps -a -q)'
+alias dimages='docker rmi $(docker images -q)'
+alias dcontiners='docker rm -vf $(docker ps -aq)' # Note: 'dcontiners' seems like a typo, maybe 'dcontainers'?
 
 
 # export NVM_DIR="/home/xolani/.nvm"
 # [ -s "/nvm.sh" ] && \. "/nvm.sh"
 # [ -s "/bash_completion" ] && \. "/bash_completion"
 
-# Load Angular CLI autocompletion.
-source <(ng completion script)
 
 # bun completions
 [ -s "/Users/mazi/.bun/_bun" ] && source "/Users/mazi/.bun/_bun"
 export PATH="/opt/homebrew/bin:$PATH"
-eval "$(~/.local/bin/mise activate)"
+# mise: use shims instead of `mise activate` (the activate hook costs ~0.66s on
+# every shell start; shims cost nothing until a managed tool is actually run).
+export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 # uv-managed Python shims (python/python3 here => current default, e.g. 3.15)
 export PATH="$HOME/.local/bin:$PATH"
@@ -172,7 +169,6 @@ export PATH="/Users/mazi/.antigravity/antigravity/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-. "$HOME/.local/bin/env"
 
 # Added by codebase-memory-mcp install
 export PATH="/Users/mazi/.local/bin:$PATH"
