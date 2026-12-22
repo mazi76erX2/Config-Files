@@ -84,6 +84,11 @@ plugins=(
     heroku react-native vscode sudo aws azure gcloud poetry
 )
 
+# Platform-specific plugins: only load where they apply, so macOS startup
+# stays lean while Linux machines (VPS, WSL) keep their tooling.
+[[ "$OSTYPE" == linux* ]] && plugins+=(ubuntu systemd)
+[[ -d "$HOME/.nvm" ]] && plugins+=(nvm)
+
 # Startup-speed settings: no auto-update check (runs git on every shell), and
 # skip the compinit security audit (compaudit scans every fpath entry, ~0.3s).
 zstyle ':omz:update' mode disabled
